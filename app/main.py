@@ -1,15 +1,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.database import engine, Base
+from app.database import init_db
 from app.routes import auth, users, profiles, records, files
-
-Base.metadata.create_all(bind=engine)
+from app.config import settings
 
 app = FastAPI(
     title="HealthLink API",
-    description="Digital Health Platform Backend",
+    description="Digital Health Platform Backend with Supabase",
     version="1.0.0"
 )
+
+# Initialize database on startup
+@app.on_event("startup")
+async def startup_event():
+    init_db()
 
 app.add_middleware(
     CORSMiddleware,
