@@ -5,26 +5,12 @@ services:
     build: .
     ports:
       - "8000:8000"
-    environment:
-      - DATABASE_URL=postgresql://healthlink:healthlink123@db:5432/healthlink
-      - SECRET_KEY=your-production-secret-key-here
+    env_file:
+      - .env
     volumes:
       - ./uploads:/app/uploads
-    depends_on:
-      - db
     restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
 
-  db:
-    image: postgres:15-alpine
-    environment:
-      - POSTGRES_USER=healthlink
-      - POSTGRES_PASSWORD=healthlink123
-      - POSTGRES_DB=healthlink
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    restart: unless-stopped
-
-volumes:
-  postgres_data:
+# Note: Using Supabase PostgreSQL (cloud-hosted)
+# No local database container needed
